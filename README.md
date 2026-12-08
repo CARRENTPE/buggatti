@@ -148,3 +148,5 @@ Built in:
 - A VPN, proxy, Tor or mobile carrier NAT shows that network's IP, not the person's home connection.
 - Rate limiting is per IP; many IPs can still create many rows (bounded by Vercel's and Supabase's free-tier limits).
 - Records are only as strong as the way you keep them; export the CSV and keep it with your report to the authorities.
+#   b u g g a t t i  
+ 
