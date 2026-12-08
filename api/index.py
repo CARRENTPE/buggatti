@@ -430,6 +430,11 @@ def index():
     return render_template("index.html", contact=NOTICE_CONTACT)
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return "", 204
+
+
 @app.post("/api/visit")
 def api_visit():
     if not same_origin_or_absent():

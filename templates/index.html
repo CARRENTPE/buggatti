@@ -89,6 +89,31 @@
         technologically advanced road-going hypercars in the world.
       </p>
     </section>
+
+    <section class="notice" aria-labelledby="disclosure-title">
+      <h2 id="disclosure-title">Visit Notice: This visit is being recorded</h2>
+      <p class="small">
+        Opening this page records your <strong>public IP address</strong>, UTC timestamp,
+        browser/OS/device (from User-Agent), browser language, and referrer.
+        Screen resolution is recorded only if you click "I acknowledge and agree".
+        Never collected: camera, microphone, precise location, passwords, or third-party tracking.
+      </p>
+      {% if contact %}
+      <p class="small">Questions or removal requests: {{ contact }}</p>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <p id="status" class="status">Recording visit…</p>
+      <div id="actions" class="actions" hidden>
+        <button id="btn-accept" type="button" class="btn primary">I acknowledge and agree</button>
+        <button id="btn-decline" type="button" class="btn">Decline</button>
+      </div>
+      <noscript>
+        <p class="small">JavaScript is disabled. This visit was not recorded.</p>
+      </noscript>
+    </section>
   </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>
