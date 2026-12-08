@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Scam Evidence Logger</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if view == "login" %}
+  <main class="wrap narrow">
+    <h1>Admin sign in</h1>
+    {% if not login_enabled %}
+      <p class="error">Admin login is not configured. Set SECRET_KEY and ADMIN_PASSWORD_HASH.</p>
+    {% else %}
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="{{ url_for('admin_login') }}" class="panel stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label>Username <input name="username" autocomplete="username" required maxlength="100"></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+        <button type="submit" class="btn primary">Sign in</button>
+      </form>
+    {% endif %}
+  </main>
+
+{% elif view == "error" %}
+  <main class="wrap narrow"><h1>Error</h1><p class="error">{{ message }}</p></main>
+
+{% else %}
+  <header class="bar">
+    <strong>Scam Evidence Logger</strong>
+    <form method="post" action="{{ url_for('admin_logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <span class="small">{{ username }}</span>
+      <button type="submit" class="btn">Sign out</button>
+    </form>
+  </header>
+  <main class="wrap wide">
+    <section class="stats">
+      <div><span class="num">{{ total }}</span><span class="small">Total visits</span></div>
+      <div><span class="num">{{ stats.unique_ips }}</span><span class="small">Unique IPs</span></div>
+      <div><span class="num">{{ stats.granted }}</span><span class="small">Consented</span></div>
+      <div><span class="num">{{ stats.declined }}</span><span class="small">Declined</span></div>
+      <div><span class="num">{{ stats.pending }}</span><span class="small">No decision</span></div>
+    </section>
+
+    <form method="get" action="{{ url_for('admin') }}" class="filters">
+      <label>Search <input name="q" value="{{ f.q }}" placeholder="IP, browser, OS, language…" maxlength="100"></label>
+      <label>Consent
+        <select name="consent">
+          <option value="">All</option>
+          {% for v in ["pending", "granted", "declined"] %}<option value="{{ v }}" {% if f.consent == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Device
+        <select name="device">
+          <option value="">All</option>
+          {% for v in ["desktop", "mobile", "tablet", "bot", "unknown"] %}<option value="{{ v }}" {% if f.device == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>From (UTC) <input type="date" name="from" value="{{ f.date_from }}"></label>
+      <label>To (UTC) <input type="date" name="to" value="{{ f.date_to }}"></label>
+      <div class="filter-actions">
+        <button type="submit" class="btn primary">Apply</button>
+        <a class="btn" href="{{ url_for('admin') }}">Reset</a>
+        <a class="btn" href="{{ url_for('admin_export', q=f.q or None, consent=f.consent or None, device=f.device or None, **{'from': f.date_from or None, 'to': f.date_to or None}) }}">Export CSV</a>
+      </div>
+    </form>
+
+    <p class="small">{{ matched }} matching visit{{ "" if matched == 1 else "s" }}. Times are UTC.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Time (UTC)</th><th>IP address</th><th>Browser</th><th>OS</th><th>Device</th><th>Language</th><th>Screen</th><th>Consent</th><th>Referrer</th></tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="nowrap">{{ r.created_at | utc }}</td>
+            <td class="mono">{{ r.ip_address }}</td>
+            <td title="{{ r.user_agent or '' }}">{{ r.browser }}{% if r.browser_version %} {{ r.browser_version }}{% endif %}</td>
+            <td>{{ r.os }}</td>
+            <td>{{ r.device }}</td>
+            <td>{{ r.language or "" }}</td>
+            <td class="nowrap">{% if r.screen_width %}{{ r.screen_width }}×{{ r.screen_height }}{% endif %}</td>
+            <td><span class="tag {{ r.consent_status }}">{{ r.consent_status }}</span></td>
+            <td class="clip" title="{{ r.referrer or '' }}">{{ r.referrer or "" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9" class="empty">No visits match.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% set base = {'q': f.q or None, 'consent': f.consent or None, 'device': f.device or None, 'from': f.date_from or None, 'to': f.date_to or None} %}
+      {% if page > 1 %}<a class="btn" href="{{ url_for('admin', page=page-1, **base) }}">Previous</a>{% endif %}
+      <span class="small">Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a class="btn" href="{{ url_for('admin', page=page+1, **base) }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </main>
+{% endif %}
+</body>
+</html>

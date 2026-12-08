@@ -1,0 +1,9 @@
+.env
+.env.*
+.venv
+tests
+requirements-dev.txt
+.pytest_cache
+__pycache__
+README.md
+schema.sql
