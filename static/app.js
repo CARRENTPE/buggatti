@@ -37,10 +37,15 @@
       : "Your choice was recorded. Screen resolution was not collected.");
   }
 
+  function setButtonsDisabled(disabled) {
+    if (acceptBtn) acceptBtn.disabled = disabled;
+    if (declineBtn) declineBtn.disabled = disabled;
+  }
+
   function decide(decision) {
     var visit = readStored();
     if (!visit) return;
-    acceptBtn.disabled = declineBtn.disabled = true;
+    setButtonsDisabled(true);
     var body = { visit_id: visit.id, decision: decision };
     if (decision === "granted") {
       // Collected only after the visitor has read the notice and agreed.
@@ -53,12 +58,12 @@
         store(visit);
         showDecided(visit.decision);
       } else {
-        acceptBtn.disabled = declineBtn.disabled = false;
+        setButtonsDisabled(false);
         setStatus(r.status === 429 ? "Too many requests. Please wait a minute and try again."
                                    : "Could not save your choice. Please try again.");
       }
     }).catch(function () {
-      acceptBtn.disabled = declineBtn.disabled = false;
+      setButtonsDisabled(false);
       setStatus("Network error. Please try again.");
     });
   }
@@ -68,7 +73,7 @@
     if (visit && visit.id) {
       // Reload in the same tab: do not create a duplicate record.
       if (visit.decision) { showDecided(visit.decision); return; }
-      setStatus("Your visit was recorded. Please choose an option below.");
+      setStatus("IS IT YOU ?");
       actionsEl.hidden = false;
       return;
     }
@@ -80,7 +85,7 @@
     }).then(function (r) {
       if (r.status === 201 && r.data.visit_id) {
         store({ id: r.data.visit_id });
-        setStatus("Your visit was recorded at " + r.data.recorded_at + ". Please choose an option below.");
+        setStatus("IS IT YOU ?");
         actionsEl.hidden = false;
       } else if (r.status === 429) {
         setStatus("Too many requests. Please wait a minute and reload.");
@@ -92,7 +97,7 @@
     });
   }
 
-  acceptBtn.addEventListener("click", function () { decide("granted"); });
-  declineBtn.addEventListener("click", function () { decide("declined"); });
+  if (acceptBtn) acceptBtn.addEventListener("click", function () { decide("granted"); });
+  if (declineBtn) declineBtn.addEventListener("click", function () { decide("declined"); });
   start();
 })();
